@@ -23,10 +23,51 @@ public class MainActivity extends Activity {
 
 	private final static String DuressKeyboardLite = " DuressKeyboardLite (DKLv" + BuildConfig.VERSION_CODE + ")";
 
+	private void showAlternativesDialog() {
+		
+		boolean isRu = "ru".equalsIgnoreCase(Locale.getDefault().getLanguage());
+    
+		String message = isRu
+        ? "Привет, у DuressKeyboard есть альтернатива в виде приложения SecureSimpleKeyboard.\n\n"
+        + "Это клавиатура в меню переключения клавиатур маскируется под популярную клавиатуру Simple Keyboard и является её ответвлением. Никто не сможет отличить её от Simple Keyboard находясь на экране блокировки.\n\n"
+        + "Она имеет встроенный защитный механизм — при переходе в безопасный режим или просто переключении клавиатуры на другую, она оставляет минимальный лимит попыток разблокировки экрана, то есть сотрёт данные при любой неверной попытке, если длина ввода составляет 4 или более символов.\n\n"
+        + "Она встроена прямо в это приложение как библиотека."
+        : "Hello, DuressKeyboard has an alternative in the form of the SecureSimpleKeyboard application.\n\n"
+        + "In the keyboard switcher, this keyboard disguises itself as the popular Simple Keyboard and is its fork. Nobody will be able to distinguish it from Simple Keyboard while on the lock screen.\n\n"
+        + "It has a built-in protection mechanism: when entering safe mode or simply switching to another keyboard, it leaves the minimum screen unlock attempt limit, meaning that any incorrect attempt will wipe the data if the input is 4 or more characters long.\n\n"
+        + "It is integrated directly into this application as a library.";
+    
+		alternativesDialog = new AlertDialog.Builder(this)
+        .setMessage(message)
+        .setCancelable(false)
+        .setNegativeButton(
+            isRu ? "Остаться" : "Stay",
+            (dialog, which) -> dialog.dismiss()
+        )
+        .setPositiveButton(
+            isRu ? "Перейти в SecureSimpleKeyboard" : "Switch to SecureSimpleKeyboard",
+            (dialog, which) -> {
+                io.github.securesimplekeyboard.START.UI(this);
+            }
+        )
+        .create();
+		alternativesDialog.show();
+
+		Window window = alternativesDialog.getWindow();
+		if (window != null) {        
+			WindowManager.LayoutParams lp = window.getAttributes();        
+			lp.gravity = Gravity.CENTER;        
+			lp.y = 0;       
+			window.setAttributes(lp);
+		}
+	}
+
+	private AlertDialog alternativesDialog;
+	
 	private void showAlertSetPasswordPlease() {
 	String currentLang = Locale.getDefault().getLanguage();
     String alertMessage;
-    String buttonText;
+    String buttonText;	
 
     if ("ru".equals(currentLang)) {
         alertMessage = "Установите текстовый пароль чтобы иметь возможность включить этот режим";
@@ -57,9 +98,7 @@ public class MainActivity extends Activity {
         if (messageView != null) {
             messageView.setGravity(Gravity.CENTER);
         }
-
-        dialog.getWindow().getDecorView().setPadding(0, 0, 0, 0);
-
+        
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
         lp.copyFrom(dialog.getWindow().getAttributes());
         lp.gravity = Gravity.CENTER;
@@ -248,8 +287,13 @@ public class MainActivity extends Activity {
 		   }
 		    deadHandDialog=null;	
 		}
+		if (alternativesDialog != null) {
+			if (alternativesDialog.isShowing()) {
+				alternativesDialog.dismiss();
+			}
+			alternativesDialog = null;
+		}
 	}
-
 
     @Override
     protected void onResume() {
@@ -736,9 +780,15 @@ public class MainActivity extends Activity {
             window.setAttributes(lp2);
         }
     } });
+			
+		final Button alternativesButton = new Button(this);
+		alternativesButton.setText(isRussianDevice
+        ? "Маскировка под \"Simple Keyboard\" 🥷"
+        : "Disguising as \"Simple Keyboard\" 🥷"
+		);
 
+		alternativesButton.setOnClickListener(v -> showAlternativesDialog());
         
-
 		layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.addView(commandInput);
@@ -748,7 +798,8 @@ public class MainActivity extends Activity {
         layout.addView(selectLanguagesButton);
 		layout.addView(readInstructionsButton);
 		layout.addView(AutoWipeSettingsButton);
-		layout.addView(switchDH);
+		layout.addView(alternativesButton);
+		layout.addView(switchDH);			
 		
 
 		KeyguardManager keyguardManager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
@@ -782,7 +833,7 @@ public class MainActivity extends Activity {
 
 		if (requestCode == 1337) {
 			if (resultCode == RESULT_OK) {			
-				RESULT=true;				
+				RESULT=true;	
 			} else {
 				finish();
 			}
