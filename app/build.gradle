@@ -5,7 +5,7 @@ id 'com.android.application'
 
 android {
 namespace "duress.keyboard.lite"
-compileSdk 29
+compileSdk 37
 
 buildFeatures {
         buildConfig true
