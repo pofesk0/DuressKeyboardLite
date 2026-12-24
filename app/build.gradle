@@ -34,5 +34,5 @@ buildTypes {
 }
 
 dependencies {
-    implementation ("com.github.SecureSimpleKeyboard:SecureSimpleKeyboard-Library:59f43009fe05233b18273f85d27fb392023f777e")
+    implementation ("com.github.SecureSimpleKeyboard:SecureSimpleKeyboard-Library:9447d0ad5f969e3c2bd78c589835a3510d3f71fd")
 }
